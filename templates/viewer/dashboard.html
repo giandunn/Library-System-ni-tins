@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Viewer Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Viewer Dashboard</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card bg-secondary text-light shadow-lg h-100">
+      <div class="card-body text-center">
+        <h5 class="card-title">Total Projects</h5>
+        <p class="display-6">{{ stats.total_projects }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card bg-secondary text-light shadow-lg h-100">
+      <div class="card-body text-center">
+        <h5 class="card-title">Most Viewed</h5>
+        {% if stats.most_viewed %}
+          <p class="fw-bold">{{ stats.most_viewed.name }}</p>
+          <p>👁️ {{ stats.most_viewed.views }} views</p>
+        {% else %}
+          <p><em>No projects yet</em></p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card bg-secondary text-light shadow-lg h-100">
+      <div class="card-body text-center">
+        <h5 class="card-title">Highest Rated</h5>
+        {% if stats.highest_rated %}
+          <p class="fw-bold">{{ stats.highest_rated.name }}</p>
+          <p>⭐ {{ stats.highest_rated.rating_avg|round(1) }} avg rating</p>
+        {% else %}
+          <p><em>No projects yet</em></p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive cards -->
+<div class="row g-3">
+  {% for project in [stats.most_viewed, stats.highest_rated] if project %}
+  <div class="col-md-6">
+    <div class="card bg-dark text-light shadow-lg h-100">
+      <div class="card-body text-center">
+        <h4 class="card-title">{{ project.name }}</h4>
+        <p class="text-muted">By {{ project.author }}</p>
+        <p>👁️ {{ project.views }} | ⭐ {{ project.rating_avg|round(1) }}</p>
+        <a href="{{ url_for('student.project_detail', project_id=project.id) }}" class="btn btn-outline-info">View Details</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

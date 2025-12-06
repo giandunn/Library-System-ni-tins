@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<!-- Quick Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card bg-secondary text-light text-center shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Users</h5>
+        <p class="display-6">{{ stats.user_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-secondary text-light text-center shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Books</h5>
+        <p class="display-6">{{ stats.book_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card bg-secondary text-light text-center shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Approved Books</h5>
+        <p class="display-6">{{ stats.approved_count }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USERS TABLE -->
+<div class="card bg-secondary text-light mb-4 shadow-sm">
+  <div class="card-body">
+    <h3 class="card-title">Users</h3>
+    <table class="table table-dark table-striped table-hover mt-3 align-middle">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Approved</th>
+          <th>Created</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.email }}</td>
+          <td><span class="badge bg-info">{{ u.role }}</span></td>
+          <td>
+            {% if u.is_approved %}
+              <span class="badge bg-success">Approved</span>
+            {% else %}
+              <span class="badge bg-danger">Pending</span>
+            {% endif %}
+          </td>
+          <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            {% if not u.is_approved %}
+              <a class="btn btn-sm btn-outline-success" href="{{ url_for('admin.approve_user', user_id=u.id) }}">Approve</a>
+            {% endif %}
+            <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.delete_user', user_id=u.id) }}">Delete</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('admin.make_admin', user_id=u.id) }}">Admin</a>
+            <a class="btn btn-sm btn-outline-warning" href="{{ url_for('admin.make_librarian', user_id=u.id) }}">Librarian</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.make_student', user_id=u.id) }}">Student</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BOOKS TABLE -->
+<div class="card bg-secondary text-light shadow-sm">
+  <div class="card-body">
+    <h3 class="card-title">Books</h3>
+    <table class="table table-dark table-striped table-hover mt-3 align-middle">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Genre</th>
+          <th>Approved</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in books %}
+        <tr>
+          <td>{{ b.title }}</td>
+          <td>{{ b.author }}</td>
+          <td>{{ b.genre.name if b.genre else '—' }}</td>
+          <td>
+            {% if b.approved %}
+              <span class="badge bg-success">Yes</span>
+            {% else %}
+              <span class="badge bg-danger">No</span>
+            {% endif %}
+          </td>
+          <td>{{ b.date_created.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-info" href="{{ url_for('admin.book_details', book_id=b.id) }}">Details</a>
+            {% if b.approved %}
+              <a class="btn btn-sm btn-outline-warning" href="{{ url_for('admin.unapprove_book', book_id=b.id) }}">Unapprove</a>
+            {% else %}
+              <a class="btn btn-sm btn-outline-success" href="{{ url_for('admin.approve_book', book_id=b.id) }}">Approve</a>
+            {% endif %}
+            <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin.delete_book', book_id=b.id) }}">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

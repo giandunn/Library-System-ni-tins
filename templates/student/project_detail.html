@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Book Detail{% endblock %}
+{% block content %}
+
+<div class="card bg-secondary text-light shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">{{ book.title }}</h2>
+    <h5 class="text-muted">by {{ book.author }}</h5>
+
+    <div class="row mt-4">
+      <div class="col-md-4">
+        {% if book.image_url %}
+          <!-- ✅ Correct image rendering -->
+          <img src="{{ url_for('static', filename=book.image_url) }}" 
+               alt="{{ book.title }}" class="img-fluid rounded shadow">
+        {% else %}
+          <div class="bg-dark text-center p-5 rounded">No Image Available</div>
+        {% endif %}
+      </div>
+      <div class="col-md-8">
+        <p><strong>Date Published:</strong> 
+          {{ book.date_published.strftime('%Y-%m-%d') if book.date_published else '—' }}
+        </p>
+        <p><strong>Genre:</strong> 
+          {% if book.genre %}
+            <span class="badge bg-info text-dark">{{ book.genre.name }}</span>
+          {% else %}
+            —
+          {% endif %}
+        </p>
+        <p><strong>Description:</strong></p>
+        <p class="bg-dark p-3 rounded">
+          {{ book.description if book.description else 'No description provided.' }}
+        </p>
+        <p><strong>Views:</strong> {{ book.views }}</p>
+        <p><strong>Average Rating:</strong> 
+          {% if book.rating_count > 0 %}
+            {{ "%.1f"|format(book.rating_avg) }} ★ ({{ book.rating_count }} ratings)
+          {% else %}
+            Not yet rated
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <!-- ✅ Rating Form fixed -->
+    <form method="POST" action="{{ url_for('student.project_detail', book_id=book.id) }}" class="mt-4">
+      <label for="rating" class="form-label">Rate this book:</label>
+      <select id="rating" name="rating" class="form-select bg-dark text-light w-auto d-inline-block" required>
+        <option value="1">★☆☆☆☆</option>
+        <option value="2">★★☆☆☆</option>
+        <option value="3">★★★☆☆</option>
+        <option value="4">★★★★☆</option>
+        <option value="5">★★★★★</option>
+      </select>
+      <button type="submit" class="btn btn-outline-light ms-2">Submit</button>
+    </form>
+
+    <div class="mt-4">
+      <a href="{{ url_for('student.homepage') }}" class="btn btn-outline-light">Back to Homepage</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

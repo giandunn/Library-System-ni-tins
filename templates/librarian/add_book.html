@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Add Book{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Add Book</h2>
+
+<div class="card bg-secondary text-light shadow-sm">
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('librarian.add_book') }}" enctype="multipart/form-data">
+      
+      <!-- Title -->
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input 
+          type="text" 
+          class="form-control bg-dark text-light" 
+          id="title" 
+          name="title" 
+          placeholder="Enter book title" 
+          value="{% if book is defined %}{{ book.title }}{% endif %}"
+          required>
+      </div>
+
+      <!-- Author -->
+      <div class="mb-3">
+        <label for="author" class="form-label">Author</label>
+        <input 
+          type="text" 
+          class="form-control bg-dark text-light" 
+          id="author" 
+          name="author" 
+          placeholder="Enter author name" 
+          value="{% if book is defined %}{{ book.author }}{% endif %}"
+          required>
+      </div>
+
+      <!-- Date Published -->
+      <div class="mb-3">
+        <label for="date_published" class="form-label">Date Published</label>
+        <input 
+          type="date" 
+          class="form-control bg-dark text-light" 
+          id="date_published" 
+          name="date_published" 
+          value="{% if book is defined and book.date_published %}{{ book.date_published.strftime('%Y-%m-%d') }}{% endif %}"
+          required>
+        <small class="text-muted">Format: YYYY-MM-DD</small>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="mb-3">
+        <label class="form-label">Book Cover</label>
+        <div id="drop-zone" class="bg-dark text-light p-4 rounded text-center border border-secondary">
+          <p>Drag & drop an image here, or click to select</p>
+          <input type="file" id="image_file" name="image_file" accept="image/*" hidden>
+          
+          {% if book is defined and book.image_url %}
+            <img src="{{ url_for('static', filename=book.image_url) }}" 
+                 class="img-fluid mt-3 rounded shadow" alt="Preview">
+          {% else %}
+            <img id="preview" class="img-fluid mt-3 d-none rounded shadow" alt="Preview">
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea 
+          class="form-control bg-dark text-light" 
+          id="description" 
+          name="description" 
+          rows="4" 
+          placeholder="Write a short description...">{% if book is defined %}{{ book.description }}{% endif %}</textarea>
+      </div>
+
+      <!-- Genre -->
+      <div class="mb-3">
+        <label for="genre" class="form-label">Genre</label>
+        <select class="form-select bg-dark text-light" id="genre" name="genre" required>
+          <option value="">Select Genre</option>
+          {% for g in genres %}
+            <option value="{{ g.id }}" {% if book is defined and book.genre_id == g.id %}selected{% endif %}>
+              {{ g.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Submit -->
+      <div class="d-flex justify-content-between">
+        <button type="submit" class="btn btn-outline-light">Save Book</button>
+        <a href="{{ url_for('librarian.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('image_file');
+  const preview = document.getElementById('preview');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      showPreview(fileInput.files[0]);
+    }
+  });
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-info');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('border-info');
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-info');
+    if (e.dataTransfer.files.length > 0) {
+      fileInput.files = e.dataTransfer.files;
+      showPreview(fileInput.files[0]);
+    }
+  });
+
+  function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.src = e.target.result;
+      preview.classList.remove('d-none');
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Book Details{% endblock %}
+{% block content %}
+
+<div class="card bg-secondary text-light shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">{{ book.title }}</h2>
+    <h5 class="text-muted">by {{ book.author }}</h5>
+
+    <div class="row mt-4">
+      <div class="col-md-4">
+        {% if book.image_url %}
+          <img src="{{ book.image_url }}" alt="{{ book.title }}" class="img-fluid rounded shadow">
+        {% else %}
+          <div class="bg-dark text-center p-5 rounded">No Image Available</div>
+        {% endif %}
+      </div>
+      <div class="col-md-8">
+        <p><strong>Date Published:</strong> {{ book.date_published.strftime('%Y-%m-%d') }}</p>
+        <p><strong>Genre:</strong> {{ book.genre.name if book.genre else '—' }}</p>
+        <p><strong>Description:</strong></p>
+        <p class="bg-dark p-3 rounded">{{ book.description if book.description else 'No description provided.' }}</p>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a href="{{ url_for('viewer.home') }}" class="btn btn-outline-light">Back to Library</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

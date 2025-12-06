@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Edit Book{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Edit Book</h2>
+
+<div class="card bg-secondary text-light shadow-sm">
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('librarian.edit_book', book_id=book.id) }}">
+      
+      <!-- Title -->
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input 
+          type="text" 
+          class="form-control bg-dark text-light" 
+          id="title" 
+          name="title" 
+          value="{{ book.title or '' }}" 
+          placeholder="Enter book title" 
+          required>
+      </div>
+
+      <!-- Author -->
+      <div class="mb-3">
+        <label for="author" class="form-label">Author</label>
+        <input 
+          type="text" 
+          class="form-control bg-dark text-light" 
+          id="author" 
+          name="author" 
+          value="{{ book.author or '' }}" 
+          placeholder="Enter author name" 
+          required>
+      </div>
+
+      <!-- Date Published -->
+      <div class="mb-3">
+        <label for="date_published" class="form-label">Date Published</label>
+        <input 
+          type="date" 
+          class="form-control bg-dark text-light" 
+          id="date_published" 
+          name="date_published" 
+          value="{{ book.date_published.strftime('%Y-%m-%d') if book.date_published else '' }}" 
+          required>
+        <small class="text-muted">Format: YYYY-MM-DD</small>
+      </div>
+
+      <!-- Image URL -->
+      <div class="mb-3">
+        <label for="image_url" class="form-label">Image URL</label>
+        <input 
+          type="url" 
+          class="form-control bg-dark text-light" 
+          id="image_url" 
+          name="image_url" 
+          value="{{ book.image_url or '' }}" 
+          placeholder="https://example.com/cover.jpg">
+      </div>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea 
+          class="form-control bg-dark text-light" 
+          id="description" 
+          name="description" 
+          rows="4" 
+          placeholder="Write a short description...">{{ book.description or '' }}</textarea>
+      </div>
+
+      <!-- Genre (Fixed 8 options) -->
+      <div class="mb-3">
+        <label for="genre" class="form-label">Genre</label>
+        <select class="form-select bg-dark text-light" id="genre" name="genre" required>
+          <option value="1" {% if book.genre == 'Fiction' %}selected{% endif %}>Fiction</option>
+          <option value="2" {% if book.genre == 'Non-Fiction' %}selected{% endif %}>Non-Fiction</option>
+          <option value="3" {% if book.genre == 'Science Fiction' %}selected{% endif %}>Science Fiction</option>
+          <option value="4" {% if book.genre == 'Fantasy' %}selected{% endif %}>Fantasy</option>
+          <option value="5" {% if book.genre == 'Mystery' %}selected{% endif %}>Mystery</option>
+          <option value="6" {% if book.genre == 'Romance' %}selected{% endif %}>Romance</option>
+          <option value="7" {% if book.genre == 'Historical' %}selected{% endif %}>Historical</option>
+          <option value="8" {% if book.genre == 'Biography' %}selected{% endif %}>Biography</option>
+        </select>
+      </div>
+
+      <!-- Submit -->
+      <div class="d-flex justify-content-between">
+        <button type="submit" class="btn btn-outline-light">Update Book</button>
+        <a href="{{ url_for('librarian.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
